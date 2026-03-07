@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Chúc Mừng 8/3 - Gửi Cô</title>
+    <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@400;600&display=swap" rel="stylesheet" />
+    <style>
+        :root {
+            --pink: #ff4d6d;
+            --soft-pink: #fff0f3;
+            --white: #ffffff;
+        }
+
+        body {
+            margin: 0; padding: 0;
+            font-family: 'Poppins', sans-serif;
+            background: var(--soft-pink);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        /* Vùng chứa chính */
+        .container { text-align: center; width: 90%; z-index: 10; }
+        
+        h1 { font-family: 'Pacifico', cursive; color: var(--pink); font-size: 2.2rem; margin-bottom: 20px; }
+
+        /* Nút bấm bắt mắt */
+        .btn {
+            padding: 12px 25px; border: none; border-radius: 50px;
+            background: var(--pink); color: white; cursor: pointer;
+            font-weight: 600; box-shadow: 0 4px 15px rgba(255, 77, 109, 0.3);
+            transition: 0.3s;
+        }
+        .btn:active { transform: scale(0.95); }
+
+        /* Popup tối ưu cho điện thoại */
+        .popup {
+            position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0.8);
+            width: 85%; max-width: 320px; background: var(--white);
+            padding: 20px; border-radius: 20px; box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+            z-index: 2000; display: none; text-align: center; opacity: 0; transition: 0.3s;
+        }
+        .popup.show { display: block; opacity: 1; transform: translate(-50%, -50%) scale(1); }
+
+        .popup img { width: 100%; border-radius: 15px; margin-bottom: 15px; }
+
+        /* Lời chúc ngắn gọn chống tràn */
+        #typing-text {
+            font-size: 1rem; line-height: 1.5; color: #444;
+            min-height: 80px; margin: 10px 0;
+            word-wrap: break-word; /* Chống tràn chữ */
+        }
+
+        /* Hiệu ứng hoa rơi */
+        .falling-emoji { position: fixed; top: -50px; z-index: 1; pointer-events: none; animation: fall linear forwards; }
+        @keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
+
+        #fireworks { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1500; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Tặng Cô nè 🌸</h1>
+        <button class="btn" id="open-btn">Mở quà nhé Cô 🎁</button>
+    </div>
+
+    <div class="popup" id="guess-popup">
+        <img src="https://i.pinimg.com/1200x/f2/6e/bf/f26ebf07566ea1ef4b2684d1ad732523.jpg" alt="8/3" />
+        <p> hôm nay là ngày gì ạ? 🤔</p>
+        <button class="btn ans-btn" style="margin-top:10px">Ngày của Phái Đẹp ✨</button>
+    </div>
+
+    <div class="popup" id="msg-popup">
+        <img src="https://i.pinimg.com/1200x/b1/b3/74/b1b3743b013a484a64e4ad074870f18e.jpg" alt="Gift" />
+        <div id="typing-text"></div>
+        <button class="btn" id="close-btn">Con cảm ơn Cô ❤️</button>
+    </div>
+
+    <canvas id="fireworks"></canvas>
+    <audio id="bg-music" loop src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3"></audio>
+
+    <script>
+        const openBtn = document.getElementById("open-btn");
+        const guessPopup = document.getElementById("guess-popup");
+        const msgPopup = document.getElementById("msg-popup");
+        const typingText = document.getElementById("typing-text");
+        const music = document.getElementById("bg-music");
+
+        // Lời chúc ngắn gọn, xưng hô Cô - Con
+        const messages = [
+            "Chúc Cô ngày 8/3 vui vẻ! 🌸",
+            "Con chúc Cô luôn trẻ trung,",
+            "hạnh phúc và nhiều sức khỏe.",
+            "Happy Women's Day! ❤️"
+        ];
+
+        openBtn.onclick = () => {
+            guessPopup.classList.add("show");
+            music.play().catch(() => {});
+        };
+
+        document.querySelector(".ans-btn").onclick = () => {
+            guessPopup.classList.remove("show");
+            setTimeout(() => {
+                msgPopup.classList.add("show");
+                startTyping();
+                startFireworks();
+            }, 500);
+        };
+
+        let line = 0, char = 0;
+        function startTyping() {
+            if (line < messages.length) {
+                if (char < messages[line].length) {
+                    typingText.innerHTML += messages[line].charAt(char);
+                    char++;
+                    setTimeout(startTyping, 50);
+                } else {
+                    typingText.innerHTML += "<br>";
+                    line++; char = 0;
+                    setTimeout(startTyping, 500);
+                }
+            }
+        }
+
+        document.getElementById("close-btn").onclick = () => {
+            msgPopup.classList.remove("show");
+            location.reload();
+        };
+
+        // Hoa rơi
+        function createFlower() {
+            const flower = document.createElement("div");
+            flower.className = "falling-emoji";
+            flower.textContent = ["🌸","🌹","💖"][Math.floor(Math.random()*3)];
+            flower.style.left = Math.random() * 100 + "vw";
+            flower.style.fontSize = Math.random() * 20 + 15 + "px";
+            flower.style.animationDuration = Math.random() * 3 + 2 + "s";
+            document.body.appendChild(flower);
+            setTimeout(() => flower.remove(), 5000);
+        }
+        setInterval(createFlower, 400);
+
+        // Pháo hoa đơn giản
+        const canvas = document.getElementById("fireworks");
+        const ctx = canvas.getContext("2d");
+        function startFireworks() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            function animate() {
+                ctx.fillStyle = 'rgba(255, 240, 243, 0.2)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                for(let i=0; i<5; i++) {
+                    ctx.fillStyle = `hsl(${Math.random()*360}, 100%, 50%)`;
+                    ctx.beginPath();
+                    ctx.arc(Math.random()*canvas.width, Math.random()*canvas.height, 3, 0, Math.PI*2);
+                    ctx.fill();
+                }
+                requestAnimationFrame(animate);
+            }
+            animate();
+        }
+    </script>
+</body>
+</html>
